@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mattress Competitive Comparison</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); min-height: 100vh; padding: 20px; color: #fff; }
+        .container { max-width: 900px; margin: 0 auto; }
+        h1 { text-align: center; margin-bottom: 8px; font-size: 1.8rem; }
+        .subtitle { text-align: center; color: #888; margin-bottom: 24px; font-size: 0.9rem; }
+        
+        .presets { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-bottom: 20px; }
+        .preset-btn { padding: 8px 14px; border: 1px solid #444; border-radius: 6px; background: #2a2a3e; color: #ccc; cursor: pointer; font-size: 0.8rem; }
+        .preset-btn:hover { background: #333; }
+        .preset-btn.active { background: #00d4aa; color: #000; border-color: #00d4aa; }
+        
+        .comparison-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+        @media (max-width: 600px) { .comparison-grid { grid-template-columns: 1fr; } }
+        
+        .mattress-card { background: #1e1e2e; border-radius: 12px; padding: 20px; border: 1px solid #333; }
+        .mattress-card.mf { border-color: #00d4aa; }
+        .mattress-card.comp { border-color: #ff6b6b; }
+        .card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+        .card-header .badge { padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
+        .mf .badge { background: #00d4aa; color: #000; }
+        .comp .badge { background: #ff6b6b; color: #000; }
+        .card-header h3 { font-size: 1.1rem; }
+        
+        .spec-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #333; }
+        .spec-row:last-child { border-bottom: none; }
+        .spec-label { color: #888; font-size: 0.85rem; }
+        .spec-value { font-weight: 600; font-size: 0.9rem; }
+        .spec-value.winner { color: #00d4aa; }
+        
+        .pitch-section { background: #1e1e2e; border-radius: 12px; padding: 20px; border: 1px solid #00d4aa; }
+        .pitch-section h2 { color: #00d4aa; margin-bottom: 16px; font-size: 1.1rem; }
+        .pitch-points { list-style: none; }
+        .pitch-points li { padding: 10px 0; padding-left: 24px; position: relative; color: #ddd; font-size: 0.9rem; line-height: 1.5; }
+        .pitch-points li::before { content: "✓"; position: absolute; left: 0; color: #00d4aa; font-weight: bold; }
+        
+        .quick-tips { background: #252540; border-radius: 12px; padding: 20px; margin-top: 20px; }
+        .quick-tips h3 { color: #ffdd57; margin-bottom: 12px; font-size: 1rem; }
+        .tip { padding: 8px 0; color: #bbb; font-size: 0.85rem; }
+        .tip strong { color: #fff; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🛏️ Competitive Comparison</h1>
+        <p class="subtitle">Compare Mattress Firm products against competitors — close more deals</p>
+        
+        <div class="presets">
+            <button class="preset-btn active" onclick="loadComparison('purple', this)">vs Purple</button>
+            <button class="preset-btn" onclick="loadComparison('casper', this)">vs Casper</button>
+            <button class="preset-btn" onclick="loadComparison('saatva', this)">vs Saatva</button>
+            <button class="preset-btn" onclick="loadComparison('sleepnumber', this)">vs Sleep Number</button>
+            <button class="preset-btn" onclick="loadComparison('tempo', this)">vs Tempur-Pedic</button>
+        </div>
+        
+        <div class="comparison-grid">
+            <div class="mattress-card mf">
+                <div class="card-header">
+                    <span class="badge">MATTRESS FIRM</span>
+                    <h3 id="mf-name">Premium mattress</h3>
+                </div>
+                <div id="mf-specs"></div>
+            </div>
+            <div class="mattress-card comp">
+                <div class="card-header">
+                    <span class="badge">COMPETITOR</span>
+                    <h3 id="comp-name">Purple</h3>
+                </div>
+                <div id="comp-specs"></div>
+            </div>
+        </div>
+        
+        <div class="pitch-section">
+            <h2>🎯 Your Winning Points</h2>
+            <ul class="pitch-points" id="pitch-points"></ul>
+        </div>
+        
+        <div class="quick-tips">
+            <h3>💡 Pro Tips</h3>
+            <p class="tip"><strong>Know their research:</strong> Ask "What have you looked at so far?" — then address those specific options</p>
+            <p class="tip"><strong>Highlight service:</strong> Mattress Firm has 1000+ stores, easy returns, layaway — competitors don't</p>
+            <p class="tip"><strong>Price match:</strong> We will match competitor prices — always offer this first</p>
+            <p class="tip"><strong>Delivery advantage:</strong> Same-day delivery available, old mattress removal included</p>
+        </div>
+    </div>
+    
+    <script>
+        const competitors = {
+            purple: {
+                name: "Purple",
+                specs: [
+                    { label: "Price (Queen)", value: "$1,599", winner: false },
+                    { label: "Firmness", value: "Medium", winner: false },
+                    { label: "Warranty", value: "10 years", winner: false },
+                    { label: "Trial", value: "100 nights", winner: false },
+                    { label: "Returns", value: "Free, but you pack it", winner: false },
+                    { label: "Local Support", value: "Online only", winner: false }
+                ],
+                mfName: "Serta iComfort CF 3000",
+                mfSpecs: [
+                    { label: "Price (Queen)", value: "$1,499", winner: true },
+                    { label: "Firmness", value: "Medium", winner: true },
+                    { label: "Warranty", value: "10 years", winner: true },
+                    { label: "Trial", value: "120 nights", winner: true },
+                    { label: "Returns", value: "We pick it up", winner: true },
+                    { label: "Local Support", value: "1000+ stores", winner: true }
+                ],
+                pitch: [
+                    "We match Purple's price — same comfort for less",
+                    "120-night trial vs their 100 — more time to decide",
+                    "We pick up the old mattress for free — no wrestling it into a box",
+                    "Need help? Come into ANY of our 1000+ stores — they're online-only",
+                    "Same-day delivery available — they take 5-10 business days"
+                ]
+            },
+            casper: {
+                name: "Casper",
+                specs: [
+                    { label: "Price (Queen)", value: "$1,395", winner: false },
+                    { label: "Firmness", value: "Medium", winner: false },
+                    { label: "Warranty", value: "10 years", winner: false },
+                    { label: "Trial", value: "100 nights", winner: false },
+                    { label: "Returns", value: "Free, you ship it", winner: false },
+                    { label: "Local Support", value: "NYC only", winner: false }
+                ],
+                mfName: "Serta Perfect Sleeper",
+                mfSpecs: [
+                    { label: "Price (Queen)", value: "$999", winner: true },
+                    { label: "Firmness", value: "Multiple options", winner: true },
+                    { label: "Warranty", value: "10 years", winner: true },
+                    { label: "Trial", value: "120 nights", winner: true },
+                    { label: "Returns", value: "We pick it up", winner: true },
+                    { label: "Local Support", value: "1000+ stores", winner: true }
+                ],
+                pitch: [
+                    "Our Perfect Sleeper is $400 LESS — why pay more for the same sleep?",
+                    "Choose YOUR firmness — they only offer one option",
+                    "Don't pay to ship a mattress back — we handle everything",
+                    "Sleep experts available now — not a help desk ticket",
+                    "We've been fitting people for 30+ years — they started in 2014"
+                ]
+            },
+            saatva: {
+                name: "Saatva",
+                specs: [
+                    { label: "Price (Queen)", value: "$1,599", winner: false },
+                    { label: "Firmness", value: "3 options", winner: false },
+                    { label: "Warranty", value: "15 years", winner: false },
+                    { label: "Trial", value: "365 nights", winner: false },
+                    { label: "White Glove", value: "Included", winner: true },
+                    { label: "Local Support", value: "Online only", winner: false }
+                ],
+                mfName: "Stearns & Foster Estate",
+                mfSpecs: [
+                    { label: "Price (Queen)", value: "$1,799", winner: false },
+                    { label: "Firmness", value: "5+ options", winner: true },
+                    { label: "Warranty", value: "10 years", winner: false },
+                    { label: "Trial", value: "90 nights", winner: false },
+                    { label: "White Glove", value: "Available", winner: true },
+                    { label: "Local Support", value: "1000+ stores", winner: true }
+                ],
+                pitch: [
+                    "Try before you buy IN STORE — feel the difference instantly",
+                    "365 nights is marketing — most people know in 30",
+                    "We have 5+ firmness options — they have 3",
+                    "Need adjustments? Come in — they're email only",
+                    "We price match — same mattress, local service"
+                ]
+            },
+            sleepnumber: {
+                name: "Sleep Number",
+                specs: [
+                    { label: "Price (Queen)", value: "$2,299+", winner: false },
+                    { label: "Firmness", value: "Adjustable", winner: true },
+                    { label: "Warranty", value: "15 years", winner: true },
+                    { label: "Trial", value: "100 nights", winner: false },
+                    { label: "Electric", value: "Yes (pump)", winner: false },
+                    { label: "Local Support", value: "Limited stores", winner: false }
+                ],
+                mfName: "Tempur-Pedic Adapt",
+                mfSpecs: [
+                    { label: "Price (Queen)", value: "$1,999", winner: true },
+                    { label: "Firmness", value: "Multiple options", winner: false },
+                    { label: "Warranty", value: "10 years", winner: false },
+                    { label: "Trial", value: "120 nights", winner: true },
+                    { label: "Electric", value: "No (simpler)", winner: true },
+                    { label: "Local Support", value: "1000+ stores", winner: true }
+                ],
+                pitch: [
+                    "Save $300+ — same NASA-derived memory foam technology",
+                    "No pumps, no electricity, no breakdowns — just great sleep",
+                    "120 nights to decide — plenty of time to find YOUR perfect feel",
+                    "If it breaks, you're stuck — we have 1000+ stores for service",
+                    "Tempur-Pedic invented memory foam — Sleep Number copied the idea"
+                ]
+            },
+            tempo: {
+                name: "Tempur-Pedic",
+                specs: [
+                    { label: "Price (Queen)", value: "$1,999", winner: false },
+                    { label: "Firmness", value: "Medium", winner: false },
+                    { label: "Warranty", value: "10 years", winner: false },
+                    { label: "Trial", value: "120 nights", winner: true },
+                    { label: "Returns", value: "Free pickup", winner: true },
+                    { label: "Local Support", value: "Limited", winner: false }
+                ],
+                mfName: "Tempur-Pedic at MF",
+                mfSpecs: [
+                    { label: "Price (Queen)", value: "$1,999", winner: true },
+                    { label: "Firmness", value: "5+ options", winner: true },
+                    { label: "Warranty", value: "10 years", winner: true },
+                    { label: "Trial", value: "120 nights", winner: true },
+                    { label: "Returns", value: "Free pickup", winner: true },
+                    { label: "Local Support", value: "1000+ stores", winner: true }
+                ],
+                pitch: [
+                    "SAME TEMPUR-PEDIC — but at Mattress Firm you get our exclusive models",
+                    "We have MORE firmness options — find YOUR perfect match",
+                    "Same 120-night trial, same free pickup — plus our service",
+                    "Need to test it again? Just come back in — no appointment needed",
+                    "We've sold more Tempur-Pedics than anyone — we know what works"
+                ]
+            }
+        };
+        
+        function loadComparison(comp, btn) {
+            const data = competitors[comp];
+            document.getElementById('comp-name').textContent = data.name;
+            document.getElementById('mf-name').textContent = data.mfName;
+            
+            let mfHtml = '';
+            data.mfSpecs.forEach(s => {
+                mfHtml += `<div class="spec-row"><span class="spec-label">${s.label}</span><span class="spec-value ${s.winner ? 'winner' : ''}">${s.value}</span></div>`;
+            });
+            document.getElementById('mf-specs').innerHTML = mfHtml;
+            
+            let compHtml = '';
+            data.specs.forEach(s => {
+                compHtml += `<div class="spec-row"><span class="spec-label">${s.label}</span><span class="spec-value ${s.winner ? 'winner' : ''}">${s.value}</span></div>`;
+            });
+            document.getElementById('comp-specs').innerHTML = compHtml;
+            
+            let pitchHtml = '';
+            data.pitch.forEach(p => {
+                pitchHtml += `<li>${p}</li>`;
+            });
+            document.getElementById('pitch-points').innerHTML = pitchHtml;
+            
+            document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+    </script>
+</body>
+</html>
